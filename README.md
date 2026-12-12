@@ -43,21 +43,22 @@ If product decisions change there, update this site's copy to match.
 
 ## Waitlist form
 
-There is no custom backend for this yet. `js/main.js` validates the email,
-keeps a local backup copy in the visitor's browser `localStorage`, and
-submits it directly into a Google Form owned by the Twiella team account
-(`GOOGLE_FORM_ACTION` + `GOOGLE_FORM_EMAIL_ENTRY` in `main.js`). Responses
-land automatically in that Google account's Forms/Sheets — no server of
-our own required, and no action needed from the visitor beyond clicking
-"Notify me".
+There is no custom backend for this — the waitlist section embeds the
+real **Twiella Waitlist** Google Form directly (`.google-form-embed`
+iframe in `index.html`, pointed at the form's `?embedded=true` URL).
+Visitors see and fill in the actual Google Form (Email, Name, Feature
+requests) in place on the page; Google handles validation and submission,
+and every response lands automatically under the owning Google account in
+Forms/Sheets. There's no JS involved in collecting responses.
 
-To change the destination form, create a new Google Form, add a required
-short-answer "Email" question, then grab its `entry.XXXXXXXXX` field ID
-(via the form's "Get pre-filled link" option, or by inspecting the page's
-`FB_PUBLIC_LOAD_DATA_` script) and update the two constants at the top of
-the waitlist section in `main.js`. Once `twiella-api` exposes a real
-waitlist/signup route, POST there instead (see the `TODO` comment in
-`main.js`).
+To point the site at a different form, open that form, use **Send → `<>`
+embed HTML** (or just copy its `/viewform` URL and append
+`?embedded=true`) and swap the `src` on the iframe in `index.html`. If the
+embedded height looks cut off or has extra empty space for your form's
+field count, adjust the `height` on `.google-form-embed iframe` in
+`css/styles.css` (desktop and the `max-width: 480px` mobile override).
+Once `twiella-api` exposes a real waitlist/signup route, this can be
+swapped for a native form posting there instead.
 
 ## Deploying to GitHub Pages
 
