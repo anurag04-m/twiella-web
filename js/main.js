@@ -50,10 +50,16 @@
   }
 
   // --- Waitlist form --------------------------------------------------
-  // Front-end only for now: validates the email and stores it in
-  // localStorage so nothing is lost before a real signup endpoint exists.
-  // TODO: once twiella-api exposes a waitlist endpoint, POST to it here
-  // instead of (or in addition to) localStorage.
+  // There is no backend for this yet, so each signup is handed off to the
+  // visitor's own email client via a pre-filled `mailto:` addressed to the
+  // owner's inbox. A local copy is also kept in localStorage as a backup
+  // (visible only on that visitor's own device).
+  //
+  // TODO: once twiella-api exposes a waitlist endpoint (or a service like
+  // Formspree/Web3Forms is wired up with a real form/access key), POST the
+  // email there instead of relying on the visitor's mail client.
+  const WAITLIST_DESTINATION_EMAIL = 'anurag.fractal.iet@gmail.com';
+
   const form = document.getElementById('waitlistForm');
   const emailInput = document.getElementById('waitlistEmail');
   const message = document.getElementById('waitlistMessage');
@@ -66,6 +72,20 @@
     message.classList.toggle('is-error', Boolean(isError));
   }
 
+  function rememberLocally(email) {
+    try {
+      const key = 'twiella_waitlist_emails';
+      const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
+      if (!existing.includes(email)) {
+        existing.push(email);
+        window.localStorage.setItem(key, JSON.stringify(existing));
+      }
+    } catch (_err) {
+      // localStorage can fail (private browsing, storage full, etc).
+      // Not fatal — the mailto handoff below still runs either way.
+    }
+  }
+
   if (form && emailInput) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -76,19 +96,18 @@
         return;
       }
 
-      try {
-        const key = 'twiella_waitlist_emails';
-        const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
-        if (!existing.includes(email)) {
-          existing.push(email);
-          window.localStorage.setItem(key, JSON.stringify(existing));
-        }
-      } catch (_err) {
-        // localStorage can fail (private browsing, storage full, etc).
-        // Not fatal \u2014 we still confirm to the user below.
-      }
+      rememberLocally(email);
 
-      setMessage('You\u2019re on the list! We\u2019ll email you the moment Twiella opens up. \uD83D\uDC9E', false);
+      const subject = encodeURIComponent('Twiella waitlist signup');
+      const body = encodeURIComponent(
+        `New Twiella waitlist signup:\n\n${email}\n\n(sent automatically from the Twiella site)`
+      );
+      window.location.href = `mailto:${WAITLIST_DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
+
+      setMessage(
+        'Opening your email app \u2014 just hit send and you\u2019re on the list! \uD83D\uDC9E',
+        false
+      );
       form.reset();
     });
   }

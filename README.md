@@ -43,10 +43,19 @@ If product decisions change there, update this site's copy to match.
 
 ## Waitlist form
 
-`js/main.js` validates the email and stores it in the browser's
-`localStorage` for now — there is no backend endpoint for it yet. Once
-`twiella-api` exposes a waitlist/signup route, wire the form's submit
-handler to `POST` there instead (see the `TODO` comment in `main.js`).
+There is no backend endpoint for this yet. `js/main.js` validates the
+email, keeps a local backup copy in the visitor's browser `localStorage`,
+and hands the signup off to the visitor's own email client via a
+pre-filled `mailto:` addressed to `anurag.fractal.iet@gmail.com`. This
+means delivery depends on the visitor actually hitting send in their mail
+app — it's a zero-backend stopgap, not a guaranteed capture.
+
+For reliable collection without building a backend, swap in a service like
+[Formspree](https://formspree.io) or [Web3Forms](https://web3forms.com):
+create a form there tied to the destination inbox, then replace the
+`mailto:` logic in `main.js` with a `fetch()` POST to that service's
+endpoint. Once `twiella-api` exposes a real waitlist/signup route, POST
+there instead (see the `TODO` comment in `main.js`).
 
 ## Deploying to GitHub Pages
 
