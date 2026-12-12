@@ -50,15 +50,17 @@
   }
 
   // --- Waitlist form --------------------------------------------------
-  // There is no backend for this yet, so each signup is handed off to the
-  // visitor's own email client via a pre-filled `mailto:` addressed to the
-  // owner's inbox. A local copy is also kept in localStorage as a backup
-  // (visible only on that visitor's own device).
+  // There is no custom backend for this yet, so signups are submitted
+  // straight into a Google Form (owned by the Twiella team account), which
+  // collects responses automatically — no server of our own required.
+  // A local copy is also kept in localStorage as a backup (visible only on
+  // that visitor's own device).
   //
-  // TODO: once twiella-api exposes a waitlist endpoint (or a service like
-  // Formspree/Web3Forms is wired up with a real form/access key), POST the
-  // email there instead of relying on the visitor's mail client.
-  const WAITLIST_DESTINATION_EMAIL = 'anurag.fractal.iet@gmail.com';
+  // TODO: once twiella-api exposes a real waitlist endpoint, POST there
+  // instead (or in addition).
+  const GOOGLE_FORM_ACTION =
+    'https://docs.google.com/forms/d/e/1FAIpQLSfnv63hdWfEJJej9DnEvcsVAFlGhH5t03e8n95yifzLIIcZIA/formResponse';
+  const GOOGLE_FORM_EMAIL_ENTRY = 'entry.425679969';
 
   const form = document.getElementById('waitlistForm');
   const emailInput = document.getElementById('waitlistEmail');
@@ -82,8 +84,21 @@
       }
     } catch (_err) {
       // localStorage can fail (private browsing, storage full, etc).
-      // Not fatal — the mailto handoff below still runs either way.
+      // Not fatal — the Google Form submission below still runs either way.
     }
+  }
+
+  function submitToGoogleForm(email) {
+    const body = new FormData();
+    body.append(GOOGLE_FORM_EMAIL_ENTRY, email);
+    // Google Forms' formResponse endpoint doesn't send CORS headers, so the
+    // response is opaque — `no-cors` lets the POST through without the
+    // browser blocking it; we just can't read the result back.
+    return fetch(GOOGLE_FORM_ACTION, {
+      method: 'POST',
+      mode: 'no-cors',
+      body,
+    });
   }
 
   if (form && emailInput) {
@@ -97,18 +112,16 @@
       }
 
       rememberLocally(email);
+      setMessage('Adding you to the list\u2026', false);
 
-      const subject = encodeURIComponent('Twiella waitlist signup');
-      const body = encodeURIComponent(
-        `New Twiella waitlist signup:\n\n${email}\n\n(sent automatically from the Twiella site)`
-      );
-      window.location.href = `mailto:${WAITLIST_DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
-
-      setMessage(
-        'Opening your email app \u2014 just hit send and you\u2019re on the list! \uD83D\uDC9E',
-        false
-      );
-      form.reset();
+      submitToGoogleForm(email)
+        .then(() => {
+          setMessage('You\u2019re on the list! We\u2019ll email you the moment Twiella opens up. \uD83D\uDC9E', false);
+          form.reset();
+        })
+        .catch(() => {
+          setMessage('Something went wrong \u2014 mind trying again in a moment?', true);
+        });
     });
   }
 })();

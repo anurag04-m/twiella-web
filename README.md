@@ -43,19 +43,21 @@ If product decisions change there, update this site's copy to match.
 
 ## Waitlist form
 
-There is no backend endpoint for this yet. `js/main.js` validates the
-email, keeps a local backup copy in the visitor's browser `localStorage`,
-and hands the signup off to the visitor's own email client via a
-pre-filled `mailto:` addressed to `anurag.fractal.iet@gmail.com`. This
-means delivery depends on the visitor actually hitting send in their mail
-app — it's a zero-backend stopgap, not a guaranteed capture.
+There is no custom backend for this yet. `js/main.js` validates the email,
+keeps a local backup copy in the visitor's browser `localStorage`, and
+submits it directly into a Google Form owned by the Twiella team account
+(`GOOGLE_FORM_ACTION` + `GOOGLE_FORM_EMAIL_ENTRY` in `main.js`). Responses
+land automatically in that Google account's Forms/Sheets — no server of
+our own required, and no action needed from the visitor beyond clicking
+"Notify me".
 
-For reliable collection without building a backend, swap in a service like
-[Formspree](https://formspree.io) or [Web3Forms](https://web3forms.com):
-create a form there tied to the destination inbox, then replace the
-`mailto:` logic in `main.js` with a `fetch()` POST to that service's
-endpoint. Once `twiella-api` exposes a real waitlist/signup route, POST
-there instead (see the `TODO` comment in `main.js`).
+To change the destination form, create a new Google Form, add a required
+short-answer "Email" question, then grab its `entry.XXXXXXXXX` field ID
+(via the form's "Get pre-filled link" option, or by inspecting the page's
+`FB_PUBLIC_LOAD_DATA_` script) and update the two constants at the top of
+the waitlist section in `main.js`. Once `twiella-api` exposes a real
+waitlist/signup route, POST there instead (see the `TODO` comment in
+`main.js`).
 
 ## Deploying to GitHub Pages
 
