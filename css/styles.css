@@ -33,6 +33,15 @@
   box-sizing: border-box;
 }
 
+/* Any real <img>/<svg> (favicon, future screenshots, etc.) scales to fit
+   its container instead of overflowing on small screens. */
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -725,13 +734,46 @@ a {
   .feature-grid {
     grid-template-columns: 1fr;
   }
+  /* Hero "images" (the phone mockups + stickers): the overlapping,
+     rotated, absolutely-positioned layout works on wide screens but is
+     fragile on narrow ones, so switch to a simple centered stack instead
+     of just shrinking the same absolute layout. */
+  .hero-art {
+    position: static;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: 12px;
+  }
   .phone-mock {
-    width: 170px;
+    position: static;
+    width: min(260px, 78vw);
+    max-width: 100%;
+    transform: none;
   }
-  .phone-right {
-    top: 160px;
+  .sticker {
+    position: static;
+    transform: none;
+    display: inline-block;
   }
-  .sticker-1 {
-    top: 320px;
+}
+
+@media (max-width: 480px) {
+  .phone-mock {
+    width: min(220px, 82vw);
+    padding: 10px;
+  }
+  .phone-screen {
+    min-height: 180px;
+    padding: 12px 10px;
+  }
+  .sticker {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .store-badges {
+    justify-content: center;
   }
 }
